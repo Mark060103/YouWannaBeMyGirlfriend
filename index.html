@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es" data-type="software" data-radius="soft" data-buttons="solid" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6efe5">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Una pregunta importante.">
+  <meta property="og:title" content="Una pregunta importante">
+  <meta property="og:description" content="¿Quieres ser mi novia?">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>¿Quieres ser mi novia?</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6efe5;
+      --card: #fffdf8;
+      --ink: #263d35;
+      --muted: #746d64;
+      --rose: #d65047;
+      --rose-dark: #a93630;
+      --line: #e7ddd0;
+      --display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --body: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; margin: 0; }
+
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background-color: var(--paper);
+      background-image: radial-gradient(#d7c8b7 0.7px, transparent 0.7px);
+      background-size: 18px 18px;
+      color: var(--ink);
+      font-family: var(--body);
+    }
+
+    main {
+      width: min(100%, 680px);
+      min-height: 390px;
+      display: grid;
+      place-items: center;
+      padding: clamp(32px, 8vw, 88px) 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      box-shadow: 0 18px 60px rgb(65 48 32 / 9%);
+      text-align: center;
+      animation: arrive 650ms cubic-bezier(.2, .75, .25, 1) both;
+    }
+
+    .content { width: min(100%, 520px); }
+
+    h1 {
+      margin: 0 auto 34px;
+      font-family: var(--display);
+      font-size: clamp(42px, 7vw, 76px);
+      font-weight: 500;
+      line-height: 1.04;
+      text-wrap: balance;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    button {
+      min-width: 116px;
+      min-height: 48px;
+      padding: 11px 24px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      font: 600 16px/1.2 var(--body);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    .yes {
+      color: #fffdf8;
+      background: var(--rose);
+    }
+
+    .yes:hover { background: var(--rose-dark); transform: translateY(-2px); }
+    .yes:active { transform: translateY(1px); }
+
+    .no-stage {
+      position: relative;
+      width: 240px;
+      height: 112px;
+      flex: 0 0 240px;
+    }
+
+    .no {
+      position: absolute;
+      top: 32px;
+      left: 62px;
+      min-width: 116px;
+      color: var(--ink);
+      border-color: var(--line);
+      background: var(--card);
+      touch-action: manipulation;
+    }
+
+    .no:hover { background: #f8f3ec; }
+
+    [hidden] { display: none !important; }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 16px; }
+      main { min-height: 360px; padding: 48px 20px; }
+      h1 { margin-bottom: 24px; font-size: clamp(40px, 12vw, 56px); }
+      .actions { flex-direction: column; gap: 8px; }
+      .yes { width: min(100%, 240px); }
+      .no-stage { flex-basis: 100px; height: 100px; }
+      .no { top: 24px; left: 50%; transform: translateX(-50%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="top" data-enter>
+    <div class="content">
+      <h1 id="question" aria-live="polite">¿Quieres ser mi novia?</h1>
+      <div class="actions" id="answers">
+        <button class="yes" id="yes" type="button">Sí</button>
+        <div class="no-stage" id="no-stage">
+          <button class="no" id="no" type="button">No</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const noButton = document.querySelector("#no");
+    const noStage = document.querySelector("#no-stage");
+    const question = document.querySelector("#question");
+    const answers = document.querySelector("#answers");
+
+    function moveNoButton(event) {
+      const bounds = noStage.getBoundingClientRect();
+      const maxLeft = Math.max(0, bounds.width - noButton.offsetWidth);
+      const maxTop = Math.max(0, bounds.height - noButton.offsetHeight);
+      const pointerX = event.clientX - bounds.left;
+      const pointerY = event.clientY - bounds.top;
+      let nextLeft = 0;
+      let nextTop = 0;
+
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        nextLeft = Math.random() * maxLeft;
+        nextTop = Math.random() * maxTop;
+        const clearOfPointer = pointerX < nextLeft - 16 ||
+          pointerX > nextLeft + noButton.offsetWidth + 16 ||
+          pointerY < nextTop - 16 ||
+          pointerY > nextTop + noButton.offsetHeight + 16;
+        if (clearOfPointer) break;
+      }
+
+      noButton.style.left = `${nextLeft}px`;
+      noButton.style.top = `${nextTop}px`;
+      noButton.style.transform = "none";
+    }
+
+    noButton.addEventListener("pointerenter", moveNoButton);
+    noButton.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      moveNoButton(event);
+    });
+    noButton.addEventListener("click", moveNoButton);
+
+    document.querySelector("#yes").addEventListener("click", () => {
+      question.textContent = "Sabría que dirías que sí";
+      answers.hidden = true;
+      question.focus();
+    });
+
+    question.tabIndex = -1;
+  </script>
+</body>
+</html>
